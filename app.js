@@ -1,0 +1,165 @@
+// ===== Ukládání dat do telefonu (localStorage = paměť prohlížeče) =====
+const STORAGE_KEY = 'demi-zakaznice';
+
+function loadCustomers() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch (e) { return []; }
+}
+function saveCustomers() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+}
+
+let customers = loadCustomers();
+let editingId = null; // id upravované zákaznice (null = nová)
+
+// ===== Pomocné funkce =====
+const $ = (id) => document.getElementById(id);
+
+// Odstraní háčky/čárky a velká písmena, aby "sarka" našlo "Šárka"
+function normalize(s) {
+  return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+function newId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+function formatDate(iso) {
+  return new Date(iso).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' });
+}
+function lastOrder(c) {
+  return c.orders.length ? c.orders[c.orders.length - 1] : null;
+}
+function findCustomer(id) {
+  return customers.find((c) => c.id === id);
+}
+
+// ===== Přepínání obrazovek podle adresy (#…), aby fungovalo tlačítko Zpět na telefonu =====
+function showScreen(name) {
+  ['list', 'detail', 'edit'].forEach((s) => { $('screen-' + s).hidden = s !== name; });
+  window.scrollTo(0, 0);
+}
+
+function route() {
+  const hash = location.hash;
+  if (hash.startsWith('#z/')) {
+    const c = findCustomer(hash.slice(3));
+    if (c) { renderDetail(c); showScreen('detail'); return; }
+  }
+  if (hash === '#nova' || hash.startsWith('#upravit/')) {
+    openEdit(hash.startsWith('#upravit/') ? hash.slice(9) : null);
+    showScreen('edit');
+    return;
+  }
+  renderList();
+  showScreen('list');
+}
+window.addEventListener('hashchange', route);
+
+// ===== Seznam a vyhledávání =====
+function renderList() {
+  const q = normalize($('search').value.trim());
+  const qDigits = q.replace(/\D/g, '');
+  const found = customers
+    .filter((c) => !q
+      || normalize(c.name).includes(q)
+      || (qDigits && (c.phone || '').replace(/\D/g, '').includes(qDigits)))
+    .sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+
+  $('count').textContent = q
+    ? `Nalezeno: ${found.length}`
+    : `Zákaznic celkem: ${customers.length}`;
+
+  const list = $('list');
+  list.innerHTML = '';
+  found.forEach((c) => {
+    const li = document.createElement('li');
+    const last = lastOrder(c);
+    li.innerHTML = '<div class="name"></div><div class="sub"></div>';
+    li.querySelector('.name').textContent = c.name;
+    li.querySelector('.sub').textContent = last
+      ? 'Poslední zakázka: ' + formatDate(last.date)
+      : 'Zatím bez zakázky';
+    li.addEventListener('click', () => { location.hash = '#z/' + c.id; });
+    list.appendChild(li);
+  });
+}
+$('search').addEventListener('input', renderList);
+$('btn-new-customer').addEventListener('click', () => { location.hash = '#nova'; });
+
+// ===== Karta zákaznice =====
+let currentId = null;
+
+function renderDetail(c) {
+  currentId = c.id;
+  $('d-name').textContent = c.name;
+  const hasPhone = !!(c.phone && c.phone.trim());
+  $('d-call').hidden = !hasPhone;
+  $('d-nophone').hidden = hasPhone;
+  if (hasPhone) {
+    $('d-phone').textContent = c.phone;
+    $('d-call').href = 'tel:' + c.phone.replace(/[^\d+]/g, '');
+  }
+  $('order-text').value = '';
+
+  // Historie – nejnovější nahoře
+  const ul = $('orders');
+  ul.innerHTML = '';
+  if (!c.orders.length) {
+    ul.innerHTML = '<p class="muted">Zatím žádná zakázka.</p>';
+  }
+  [...c.orders].reverse().forEach((o) => {
+    const li = document.createElement('li');
+    li.innerHTML = '<div class="date"></div><div class="text"></div>';
+    li.querySelector('.date').textContent = o.date ? formatDate(o.date) : 'bez data';
+    li.querySelector('.text').textContent = o.text;
+    ul.appendChild(li);
+  });
+}
+
+// Uložení nové zakázky – datum se doplní automaticky (dnešní)
+$('order-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = $('order-text').value.trim();
+  const c = findCustomer(currentId);
+  if (!text || !c) return;
+  c.orders.push({ id: newId(), date: new Date().toISOString(), text });
+  saveCustomers();
+  renderDetail(c);
+});
+
+$('btn-back').addEventListener('click', () => { location.hash = ''; });
+$('btn-edit').addEventListener('click', () => { location.hash = '#upravit/' + currentId; });
+
+// ===== Přidání / úprava zákaznice =====
+function openEdit(id) {
+  const c = id ? findCustomer(id) : null;
+  editingId = c ? c.id : null;
+  $('edit-title').textContent = c ? 'Upravit zákaznici' : 'Nová zákaznice';
+  $('f-name').value = c ? c.name : '';
+  $('f-phone').value = c ? (c.phone || '') : '';
+}
+
+$('customer-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = $('f-name').value.trim();
+  const phone = $('f-phone').value.trim();
+  if (!name) return;
+  let c = editingId ? findCustomer(editingId) : null;
+  if (c) {
+    c.name = name;
+    c.phone = phone;
+  } else {
+    c = { id: newId(), name, phone, orders: [] };
+    customers.push(c);
+  }
+  saveCustomers();
+  location.replace('#z/' + c.id); // nahradí formulář v historii, Zpět vede na seznam
+});
+
+$('btn-edit-cancel').addEventListener('click', () => { history.back(); });
+
+// ===== Práce bez internetu (jen když běží na webu, ne z disku) =====
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js');
+}
+
+route();

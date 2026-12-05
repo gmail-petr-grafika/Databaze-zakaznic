@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Studio Demi – zákaznice</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="img/ikona-192.png">
+  <link rel="apple-touch-icon" href="img/ikona-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Obrazovka 1: seznam zákaznic s vyhledáváním -->
+  <section id="screen-list" class="screen">
+    <header class="top">
+      <img src="img/logo-orez.png" alt="Studio Demi" class="logo">
+      <input id="search" type="search" placeholder="Hledat jméno nebo telefon…" autocomplete="off">
+    </header>
+    <p id="count" class="count"></p>
+    <ul id="list" class="list"></ul>
+    <button id="btn-new-customer" class="fab" aria-label="Nová zákaznice">+</button>
+  </section>
+
+  <!-- Obrazovka 2: karta jedné zákaznice -->
+  <section id="screen-detail" class="screen" hidden>
+    <header class="bar">
+      <button id="btn-back" class="link">‹ Zpět</button>
+      <button id="btn-edit" class="link">Upravit</button>
+    </header>
+
+    <div class="card">
+      <h1 id="d-name"></h1>
+      <a id="d-call" class="btn btn-call" href="#">📞 <span id="d-phone"></span></a>
+      <p id="d-nophone" class="muted">Telefon není vyplněný.</p>
+    </div>
+
+    <form id="order-form" class="card">
+      <label for="order-text">Nová zakázka</label>
+      <textarea id="order-text" rows="3" placeholder="Co se dělalo…"></textarea>
+      <button type="submit" class="btn">Uložit zakázku</button>
+    </form>
+
+    <h2 class="section-title">Historie zakázek</h2>
+    <ul id="orders" class="orders"></ul>
+  </section>
+
+  <!-- Obrazovka 3: přidání / úprava zákaznice -->
+  <section id="screen-edit" class="screen" hidden>
+    <header class="bar">
+      <button id="btn-edit-cancel" class="link">‹ Zrušit</button>
+    </header>
+    <form id="customer-form" class="card">
+      <h1 id="edit-title">Nová zákaznice</h1>
+      <label for="f-name">Jméno</label>
+      <input id="f-name" type="text" required autocomplete="off">
+      <label for="f-phone">Telefon</label>
+      <input id="f-phone" type="tel" autocomplete="off" placeholder="např. 777 123 456">
+      <button type="submit" class="btn">Uložit</button>
+    </form>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
