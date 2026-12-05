@@ -56,6 +56,7 @@ window.addEventListener('hashchange', route);
 
 // ===== Seznam a vyhledávání =====
 function renderList() {
+  updateBackupReminder();
   const q = normalize($('search').value.trim());
   const qDigits = q.replace(/\D/g, '');
   const found = customers
@@ -204,7 +205,10 @@ $('btn-menu').addEventListener('click', (e) => {
 document.addEventListener('click', () => toggleMenu(false));
 
 // ===== Záloha: všechna data do jednoho souboru =====
-$('btn-backup').addEventListener('click', async () => {
+const BACKUP_KEY = 'demi-posledni-zaloha';
+const BACKUP_REMIND_DAYS = 7;
+
+async function backup() {
   const today = new Date().toISOString().slice(0, 10);
   const fileName = `zaloha-zakaznice-${today}.json`;
   const blob = new Blob([JSON.stringify(customers, null, 1)], { type: 'application/json' });
@@ -214,6 +218,7 @@ $('btn-backup').addEventListener('click', async () => {
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: 'Záloha zákaznic' });
+      markBackupDone();
       return;
     } catch (err) {
       if (err.name === 'AbortError') return; // uživatel sdílení zrušil
@@ -225,7 +230,29 @@ $('btn-backup').addEventListener('click', async () => {
   a.download = fileName;
   a.click();
   URL.revokeObjectURL(a.href);
-});
+  markBackupDone();
+}
+
+function markBackupDone() {
+  localStorage.setItem(BACKUP_KEY, new Date().toISOString());
+  updateBackupReminder();
+}
+
+// Ukáže pruh s připomínkou, když záloha nebyla déle než 7 dní (nebo nikdy)
+function updateBackupReminder() {
+  const last = localStorage.getItem(BACKUP_KEY);
+  const days = last ? Math.floor((Date.now() - new Date(last)) / 86400000) : null;
+  const show = customers.length > 0 && (days === null || days >= BACKUP_REMIND_DAYS);
+  $('backup-reminder').hidden = !show;
+  if (show) {
+    $('backup-reminder-text').textContent = days === null
+      ? 'Záloha zatím nebyla uložena'
+      : `Poslední záloha před ${days} dny`;
+  }
+}
+
+$('btn-backup').addEventListener('click', backup);
+$('btn-backup-now').addEventListener('click', backup);
 
 // ===== Načtení zákaznic ze souboru (zakaznice.json nebo záloha) =====
 $('btn-import').addEventListener('click', () => $('import-file').click());

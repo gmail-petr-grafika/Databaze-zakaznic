@@ -27,6 +27,11 @@
 
       <input id="search" type="search" placeholder="Hledat jméno nebo telefon…" autocomplete="off">
     </header>
+    <!-- Připomínka zálohy (ukáže se, když záloha nebyla déle než 7 dní) -->
+    <div id="backup-reminder" class="reminder" hidden>
+      <span id="backup-reminder-text"></span>
+      <button id="btn-backup-now" class="btn">Zálohovat</button>
+    </div>
     <p id="count" class="count"></p>
     <ul id="list" class="list"></ul>
 
