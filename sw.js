@@ -1,6 +1,6 @@
 // Uloží soubory aplikace do telefonu, aby fungovala i bez internetu.
 // Při každé změně aplikace zvyš číslo verze.
-const CACHE = 'demi-v6';
+const CACHE = 'demi-v7';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json',
   'img/logo-orez.png', 'img/ikona-192.png', 'img/ikona-512.png'];
 
