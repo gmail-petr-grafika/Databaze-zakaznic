@@ -159,7 +159,31 @@ $('customer-form').addEventListener('submit', (e) => {
 
 $('btn-edit-cancel').addEventListener('click', () => { history.back(); });
 
-// ===== Načtení zákaznic ze souboru (zakaznice.json) =====
+// ===== Záloha: všechna data do jednoho souboru =====
+$('btn-backup').addEventListener('click', async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const fileName = `zaloha-zakaznice-${today}.json`;
+  const blob = new Blob([JSON.stringify(customers, null, 1)], { type: 'application/json' });
+  const file = new File([blob], fileName, { type: 'application/json' });
+
+  // V telefonu nabídne, kam zálohu poslat (Dropbox, e-mail…)
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'Záloha zákaznic' });
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return; // uživatel sdílení zrušil
+    }
+  }
+  // Jinak soubor jen stáhne (počítač, starší prohlížeč)
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fileName;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+// ===== Načtení zákaznic ze souboru (zakaznice.json nebo záloha) =====
 $('btn-import').addEventListener('click', () => $('import-file').click());
 
 $('import-file').addEventListener('change', async (e) => {

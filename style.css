@@ -58,6 +58,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--green); }
 
 /* Nástroje pod seznamem (načtení ze souboru) */
 .tools { text-align: center; padding: 24px 16px; }
+.tools .btn { margin-bottom: 8px; }
 
 /* Plovoucí tlačítko „+“ */
 .fab {
