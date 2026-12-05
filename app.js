@@ -171,7 +171,7 @@ $('order-form').addEventListener('submit', (e) => {
 
 $('btn-back').addEventListener('click', () => { location.hash = ''; });
 
-// Přejetí prstem zprava doleva na kartě zákaznice = návrat na seznam
+// Přejetí prstem zleva doprava na kartě zákaznice = návrat na seznam
 let swipeStart = null;
 $('screen-detail').addEventListener('touchstart', (e) => {
   // v políčku pro psaní gesto nefunguje (překáželo by při označování textu)
@@ -183,8 +183,8 @@ $('screen-detail').addEventListener('touchend', (e) => {
   const dx = e.changedTouches[0].clientX - swipeStart.x;
   const dy = e.changedTouches[0].clientY - swipeStart.y;
   swipeStart = null;
-  // aspoň 80 px doleva a víc do strany než nahoru/dolů
-  if (dx < -80 && Math.abs(dy) < -dx * 0.5) location.hash = '';
+  // aspoň 80 px doprava a víc do strany než nahoru/dolů
+  if (dx > 80 && Math.abs(dy) < dx * 0.5) location.hash = '';
 }, { passive: true });
 $('btn-edit').addEventListener('click', () => { location.hash = '#upravit/' + currentId; });
 
