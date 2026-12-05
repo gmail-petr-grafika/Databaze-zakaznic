@@ -16,17 +16,19 @@
   <section id="screen-list" class="screen">
     <header class="top">
       <img src="img/logo-orez.png" alt="Studio Demi" class="logo">
+
+      <!-- Nabídka ⋮: záloha a načtení ze souboru (převod ze Samsung Notes nebo obnova zálohy) -->
+      <button id="btn-menu" class="menu-btn" aria-label="Nabídka" aria-expanded="false">⋮</button>
+      <div id="menu" class="menu" hidden>
+        <button id="btn-backup">Uložit zálohu</button>
+        <button id="btn-import">Načíst ze souboru / obnovit zálohu</button>
+      </div>
+      <input id="import-file" type="file" accept=".json,application/json" hidden>
+
       <input id="search" type="search" placeholder="Hledat jméno nebo telefon…" autocomplete="off">
     </header>
     <p id="count" class="count"></p>
     <ul id="list" class="list"></ul>
-
-    <!-- Záloha a načtení zákaznic ze souboru (převod ze Samsung Notes nebo obnova zálohy) -->
-    <div class="tools">
-      <button id="btn-backup" class="btn">Uložit zálohu</button>
-      <button id="btn-import" class="link">Načíst ze souboru / obnovit zálohu</button>
-      <input id="import-file" type="file" accept=".json,application/json" hidden>
-    </div>
 
     <button id="btn-new-customer" class="fab" aria-label="Nová zákaznice">+</button>
   </section>

@@ -56,9 +56,27 @@ input:focus, textarea:focus { outline: none; border-color: var(--green); }
 .list .name { font-weight: 600; }
 .list .sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
 
-/* Nástroje pod seznamem (načtení ze souboru) */
-.tools { text-align: center; padding: 24px 16px; }
-.tools .btn { margin-bottom: 8px; }
+/* Nabídka ⋮ vpravo nahoře (záloha, načtení ze souboru) */
+.menu-btn {
+  position: absolute; top: 12px; right: 8px;
+  width: 44px; height: 44px;
+  background: none; border: none; border-radius: 50%;
+  font-size: 26px; line-height: 1; color: var(--green);
+}
+.menu-btn:active { background: var(--green-light); }
+.menu {
+  position: absolute; top: 56px; right: 12px; z-index: 3;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.15);
+  overflow: hidden; text-align: left;
+}
+.menu button {
+  display: block; width: 100%;
+  background: none; border: none; font: inherit; color: var(--text);
+  padding: 14px 18px; text-align: left;
+}
+.menu button + button { border-top: 1px solid var(--line); }
+.menu button:active { background: var(--green-light); }
 
 /* Plovoucí tlačítko „+“ */
 .fab {

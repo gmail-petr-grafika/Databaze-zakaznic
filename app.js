@@ -192,6 +192,17 @@ $('customer-form').addEventListener('submit', (e) => {
 
 $('btn-edit-cancel').addEventListener('click', () => { history.back(); });
 
+// ===== Nabídka ⋮ – otevření a zavření (i klepnutím kamkoli mimo) =====
+function toggleMenu(open) {
+  $('menu').hidden = !open;
+  $('btn-menu').setAttribute('aria-expanded', open);
+}
+$('btn-menu').addEventListener('click', (e) => {
+  e.stopPropagation();
+  toggleMenu($('menu').hidden);
+});
+document.addEventListener('click', () => toggleMenu(false));
+
 // ===== Záloha: všechna data do jednoho souboru =====
 $('btn-backup').addEventListener('click', async () => {
   const today = new Date().toISOString().slice(0, 10);
