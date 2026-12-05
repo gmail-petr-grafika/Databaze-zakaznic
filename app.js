@@ -291,6 +291,10 @@ $('import-file').addEventListener('change', async (e) => {
       fillNoteDates(data.dates);
       return;
     }
+    if (data && data.type === 'prejmenovani' && data.names) {
+      renameCustomers(data.names);
+      return;
+    }
     if (!Array.isArray(data) || !data.every((c) => c && c.name && Array.isArray(c.orders))) throw 0;
   } catch (err) {
     alert('Tento soubor nejde načíst. Vyberte soubor zakaznice.json.');
@@ -316,6 +320,22 @@ function fillNoteDates(dates) {
   });
   saveCustomers();
   alert(`Datum doplněno u ${filled} zákaznic. Nic jiného se nezměnilo.`);
+  location.hash = '';
+  renderList();
+}
+
+// Přejmenuje zákaznice podle seznamu {staré jméno: nové jméno} – zakázky nemění
+function renameCustomers(names) {
+  const clean = (s) => s.replace(/\s+/g, ' ').trim();
+  const byOld = {};
+  Object.keys(names).forEach((old) => { byOld[clean(old)] = names[old]; });
+  let renamed = 0;
+  customers.forEach((c) => {
+    const n = byOld[clean(c.name)];
+    if (n) { c.name = n; renamed++; }
+  });
+  saveCustomers();
+  alert(`Přejmenováno ${renamed} zákaznic. Nic jiného se nezměnilo.`);
   location.hash = '';
   renderList();
 }
