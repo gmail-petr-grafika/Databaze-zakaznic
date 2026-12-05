@@ -50,13 +50,26 @@ foreach ($item in $latest) {
     }
   }
 
+  # Datum posledni upravy poznamky z nazvu souboru (RRMMDD -> 20RR-MM-DD)
+  $s = $item.Stamp
+  $noteDate = '20{0}-{1}-{2}' -f $s.Substring(0, 2), $s.Substring(2, 2), $s.Substring(4, 2)
+
   $customers += @{
     id = [guid]::NewGuid().ToString('N').Substring(0, 12)
     name = $title
     phone = $phone
+    noteDate = $noteDate
     orders = [object[]]$orders.ToArray()
   }
 }
+
+# Soubor jen s daty – doplni datum k zakaznicim uz nactenym v telefonu (nic neprepise)
+$dates = [ordered]@{}
+foreach ($c in $customers) { $dates[$c.name] = $c.noteDate }
+$fill = ConvertTo-Json -InputObject ([ordered]@{ type = 'doplneni-dat'; dates = $dates }) -Depth 3
+$fillOut = Join-Path $dataDir 'doplneni-dat.json'
+[IO.File]::WriteAllText($fillOut, $fill, (New-Object System.Text.UTF8Encoding($false)))
+Write-Output "Ulozeno: $fillOut"
 
 $json = ConvertTo-Json -InputObject ([object[]]$customers) -Depth 5
 $out = Join-Path $dataDir 'zakaznice.json'

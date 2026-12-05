@@ -31,6 +31,11 @@ function lastOrder(c) {
 function findCustomer(id) {
   return customers.find((c) => c.id === id);
 }
+// Datum poslední návštěvy: nejnovější zakázka s datem, jinak datum ze Samsung Notes
+function lastVisit(c) {
+  const dated = c.orders.filter((o) => o.date).map((o) => o.date).sort();
+  return dated.length ? dated[dated.length - 1] : (c.noteDate || '');
+}
 
 // ===== Přepínání obrazovek podle adresy (#…), aby fungovalo tlačítko Zpět na telefonu =====
 function showScreen(name) {
@@ -63,7 +68,9 @@ function renderList() {
     .filter((c) => !q
       || normalize(c.name).includes(q)
       || (qDigits && (c.phone || '').replace(/\D/g, '').includes(qDigits)))
-    .sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+    // Nejnovější návštěva nahoře; bez data na konci, mezi sebou podle abecedy
+    .sort((a, b) => lastVisit(b).localeCompare(lastVisit(a))
+      || a.name.localeCompare(b.name, 'cs'));
 
   $('count').textContent = q
     ? `Nalezeno: ${found.length}`
@@ -76,11 +83,11 @@ function renderList() {
     const last = lastOrder(c);
     li.innerHTML = '<div class="name"></div><div class="sub"></div>';
     li.querySelector('.name').textContent = c.name;
-    li.querySelector('.sub').textContent = !last
-      ? 'Zatím bez zakázky'
-      : last.date
-        ? 'Poslední zakázka: ' + formatDate(last.date)
-        : 'Zápisy ze starých poznámek';
+    // Pod jménem jen datum nové zakázky; u starých zápisů nic
+    const sub = !last ? 'Zatím bez zakázky'
+      : last.date ? 'Poslední zakázka: ' + formatDate(last.date) : '';
+    li.querySelector('.sub').textContent = sub;
+    li.querySelector('.sub').hidden = !sub;
     li.addEventListener('click', () => { location.hash = '#z/' + c.id; });
     list.appendChild(li);
   });
@@ -264,6 +271,10 @@ $('import-file').addEventListener('change', async (e) => {
   let data;
   try {
     data = JSON.parse(await file.text());
+    if (data && data.type === 'doplneni-dat' && data.dates) {
+      fillNoteDates(data.dates);
+      return;
+    }
     if (!Array.isArray(data) || !data.every((c) => c && c.name && Array.isArray(c.orders))) throw 0;
   } catch (err) {
     alert('Tento soubor nejde načíst. Vyberte soubor zakaznice.json.');
@@ -277,6 +288,21 @@ $('import-file').addEventListener('change', async (e) => {
   location.hash = '';
   renderList();
 });
+
+// Doplní datum ze Samsung Notes k zákaznicím podle jména – nic jiného nemění
+function fillNoteDates(dates) {
+  const byName = {};
+  Object.keys(dates).forEach((name) => { byName[normalize(name.trim())] = dates[name]; });
+  let filled = 0;
+  customers.forEach((c) => {
+    const d = byName[normalize(c.name.trim())];
+    if (d && !c.noteDate) { c.noteDate = d; filled++; }
+  });
+  saveCustomers();
+  alert(`Datum doplněno u ${filled} zákaznic. Nic jiného se nezměnilo.`);
+  location.hash = '';
+  renderList();
+}
 
 // ===== Práce bez internetu (jen když běží na webu, ne z disku) =====
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
