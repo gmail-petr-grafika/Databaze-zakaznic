@@ -75,9 +75,11 @@ function renderList() {
     const last = lastOrder(c);
     li.innerHTML = '<div class="name"></div><div class="sub"></div>';
     li.querySelector('.name').textContent = c.name;
-    li.querySelector('.sub').textContent = last
-      ? 'Poslední zakázka: ' + formatDate(last.date)
-      : 'Zatím bez zakázky';
+    li.querySelector('.sub').textContent = !last
+      ? 'Zatím bez zakázky'
+      : last.date
+        ? 'Poslední zakázka: ' + formatDate(last.date)
+        : 'Zápisy ze starých poznámek';
     li.addEventListener('click', () => { location.hash = '#z/' + c.id; });
     list.appendChild(li);
   });
@@ -109,7 +111,7 @@ function renderDetail(c) {
   [...c.orders].reverse().forEach((o) => {
     const li = document.createElement('li');
     li.innerHTML = '<div class="date"></div><div class="text"></div>';
-    li.querySelector('.date').textContent = o.date ? formatDate(o.date) : 'bez data';
+    li.querySelector('.date').textContent = o.date ? formatDate(o.date) : 'starší zápis';
     li.querySelector('.text').textContent = o.text;
     ul.appendChild(li);
   });
@@ -156,6 +158,30 @@ $('customer-form').addEventListener('submit', (e) => {
 });
 
 $('btn-edit-cancel').addEventListener('click', () => { history.back(); });
+
+// ===== Načtení zákaznic ze souboru (zakaznice.json) =====
+$('btn-import').addEventListener('click', () => $('import-file').click());
+
+$('import-file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  let data;
+  try {
+    data = JSON.parse(await file.text());
+    if (!Array.isArray(data) || !data.every((c) => c && c.name && Array.isArray(c.orders))) throw 0;
+  } catch (err) {
+    alert('Tento soubor nejde načíst. Vyberte soubor zakaznice.json.');
+    return;
+  }
+  if (customers.length && !confirm(
+    `V aplikaci už je ${customers.length} zákaznic. Nahradit je ${data.length} zákaznicemi ze souboru?\n\nPůvodní data v aplikaci se smažou.`)) return;
+  customers = data;
+  saveCustomers();
+  alert(`Načteno ${data.length} zákaznic.`);
+  location.hash = '';
+  renderList();
+});
 
 // ===== Práce bez internetu (jen když běží na webu, ne z disku) =====
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
