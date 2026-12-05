@@ -110,11 +110,44 @@ function renderDetail(c) {
   }
   [...c.orders].reverse().forEach((o) => {
     const li = document.createElement('li');
-    li.innerHTML = '<div class="date"></div><div class="text"></div>';
+    li.innerHTML = '<div class="order-head"><span class="date"></span>'
+      + '<button type="button" class="link small">Upravit</button></div>'
+      + '<div class="text"></div>';
     li.querySelector('.date').textContent = o.date ? formatDate(o.date) : 'starší zápis';
     li.querySelector('.text').textContent = o.text;
+    li.querySelector('button').addEventListener('click', () => editOrder(li, c, o));
     ul.appendChild(li);
   });
+}
+
+// Oprava / smazání jedné zakázky přímo v historii (datum se nemění)
+function editOrder(li, c, o) {
+  const textDiv = li.querySelector('.text');
+  li.querySelector('.order-head button').hidden = true;
+  textDiv.innerHTML = '<textarea rows="3"></textarea>'
+    + '<div class="order-actions">'
+    + '<button type="button" class="btn act-save">Uložit</button>'
+    + '<button type="button" class="btn btn-danger act-delete">Smazat</button>'
+    + '<button type="button" class="link act-cancel">Zrušit</button>'
+    + '</div>';
+  const area = textDiv.querySelector('textarea');
+  area.value = o.text;
+  area.focus();
+
+  textDiv.querySelector('.act-save').addEventListener('click', () => {
+    const text = area.value.trim();
+    if (!text) return;
+    o.text = text;
+    saveCustomers();
+    renderDetail(c);
+  });
+  textDiv.querySelector('.act-delete').addEventListener('click', () => {
+    if (!confirm('Opravdu smazat tuto zakázku?\n\n' + o.text)) return;
+    c.orders = c.orders.filter((x) => x !== o);
+    saveCustomers();
+    renderDetail(c);
+  });
+  textDiv.querySelector('.act-cancel').addEventListener('click', () => renderDetail(c));
 }
 
 // Uložení nové zakázky – datum se doplní automaticky (dnešní)
