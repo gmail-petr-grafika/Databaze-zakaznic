@@ -49,6 +49,17 @@ input:focus, textarea:focus { outline: none; border-color: var(--green); }
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%230b5a43' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") no-repeat 14px center;
 }
 
+/* Naposledy otevřené zákaznice pod vyhledáváním */
+.recent { margin-top: 10px; text-align: left; }
+.recent-title { font-size: 13px; color: var(--muted); margin: 0 2px 6px; }
+.recent-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.recent-list button {
+  background: var(--green-light); color: var(--green);
+  border: none; border-radius: 20px;
+  padding: 8px 14px; font: inherit; font-size: 15px; font-weight: 600;
+}
+.recent-list button:active { background: var(--green); color: #fff; }
+
 .count { margin: 14px 16px 0; color: var(--muted); font-size: 14px; }
 
 /* Seznam zákaznic */

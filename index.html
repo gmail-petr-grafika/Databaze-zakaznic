@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="img/ikona-192.png">
   <link rel="apple-touch-icon" href="img/ikona-192.png">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -26,6 +26,11 @@
       <input id="import-file" type="file" accept=".json,application/json" hidden>
 
       <input id="search" type="search" aria-label="Hledat jméno nebo telefon" autocomplete="off">
+      <!-- Naposledy otevřené zákaznice – ukáže se po ťuknutí do prázdného vyhledávání -->
+      <div id="recent" class="recent" hidden>
+        <div class="recent-title">Naposledy otevřené</div>
+        <div id="recent-list" class="recent-list"></div>
+      </div>
     </header>
     <!-- Připomínka zálohy (ukáže se, když záloha nebyla déle než 7 dní) -->
     <div id="backup-reminder" class="reminder" hidden>
@@ -77,6 +82,6 @@
   </section>
 
   <!-- ?v=… = číslo verze; při změně stylu nebo skriptu ho zvyš (stejně jako CACHE v sw.js) -->
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

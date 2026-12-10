@@ -47,7 +47,7 @@ function route() {
   const hash = location.hash;
   if (hash.startsWith('#z/')) {
     const c = findCustomer(hash.slice(3));
-    if (c) { renderDetail(c); showScreen('detail'); return; }
+    if (c) { addRecent(c.id); renderDetail(c); showScreen('detail'); return; }
   }
   if (hash === '#nova' || hash.startsWith('#upravit/')) {
     openEdit(hash.startsWith('#upravit/') ? hash.slice(9) : null);
@@ -92,7 +92,42 @@ function renderList() {
     list.appendChild(li);
   });
 }
-$('search').addEventListener('input', renderList);
+$('search').addEventListener('input', () => { renderList(); updateRecent(); });
+
+// ===== Historie: naposledy otevřené zákaznice (max. 5, starší samy zmizí) =====
+const RECENT_KEY = 'demi-naposledy-otevrene';
+const RECENT_MAX = 5;
+
+function loadRecent() {
+  try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; }
+  catch (e) { return []; }
+}
+// Přesune zákaznici na začátek historie
+function addRecent(id) {
+  const ids = [id, ...loadRecent().filter((x) => x !== id)].slice(0, RECENT_MAX);
+  localStorage.setItem(RECENT_KEY, JSON.stringify(ids));
+}
+// Ukáže řádek s historií jen při ťuknutí do prázdného vyhledávání
+function updateRecent() {
+  const search = $('search');
+  const recent = loadRecent().map(findCustomer).filter(Boolean); // smazané vynechá
+  const show = document.activeElement === search && !search.value.trim() && recent.length > 0;
+  $('recent').hidden = !show;
+  if (!show) return;
+  const box = $('recent-list');
+  box.innerHTML = '';
+  recent.forEach((c) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = c.name;
+    b.addEventListener('click', () => { location.hash = '#z/' + c.id; });
+    box.appendChild(b);
+  });
+}
+$('search').addEventListener('focus', updateRecent);
+$('search').addEventListener('blur', updateRecent);
+// Ťuknutí na jméno nesmí vyhledávání „odznačit“ dřív, než se klik provede
+$('recent').addEventListener('pointerdown', (e) => e.preventDefault());
 $('btn-new-customer').addEventListener('click', () => { location.hash = '#nova'; });
 
 // ===== Karta zákaznice =====
